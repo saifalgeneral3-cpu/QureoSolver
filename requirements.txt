@@ -1,2 +1,3 @@
-# Python standard library is sufficient for HTTP mode.
-# Playwright is optional.
+# Playwright مطلوب على Railway: مواقع المنصة بتحظر طلبات urllib من IP السيرفر،
+# فالكود بيحوّل لمتصفح حقيقي. لازم تكون النسخة مطابقة لنسخة صورة Dockerfile.
+playwright==1.49.0

@@ -30,6 +30,8 @@ BASE = "https://me-tp.qureo.education"
 # دخول مباشر لمنصة me-tp بنفس بيانات بوابة المدرسة (أسرع بكتير — من غير بوابة)
 TP_LOGIN = BASE + "/oauth2/password-login"
 JSON_HEADERS = {"Content-Type": "application/json"}
+# داخل حاويات الاستضافة (root) كروم لا يعمل بدون --no-sandbox
+_CHROME_ARGS = ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ANSWER_FILE = os.path.join(SCRIPT_DIR, "qureo_answers.json")
@@ -227,10 +229,12 @@ class QureoSolver:
             try:
                 if channel:
                     self.browser = self.playwright.chromium.launch(
-                        headless=self.headless, channel=channel
+                        headless=self.headless, channel=channel, args=_CHROME_ARGS
                     )
                 else:
-                    self.browser = self.playwright.chromium.launch(headless=self.headless)
+                    self.browser = self.playwright.chromium.launch(
+                        headless=self.headless, args=_CHROME_ARGS
+                    )
                 break
             except Exception as e:
                 last_err = e
@@ -287,8 +291,9 @@ class QureoSolver:
             if r is not None and r.status in (400, 401, 422):
                 # بيانات غلط — التحويل لمتصفح مش هيفيد وهيكلّف وقت
                 raise LoginError("فشل تسجيل الدخول — تحقق من الكود وكلمة المرور.")
+            _st = getattr(r, "status", "بدون رد")
             raise RuntimeError(
-                "فشل تسجيل الدخول السريع — تحقق من الكود وكلمة المرور "
+                f"فشل تسجيل الدخول السريع (HTTP {_st}) — غالبًا الموقع حاجب السيرفر "
                 "(أو جرّب الوضع العادي)."
             )
         # التأكد إن التوكينات فعلاً اتسجّلت وكوكي الهوية وصل

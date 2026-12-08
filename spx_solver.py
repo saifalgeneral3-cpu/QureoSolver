@@ -410,6 +410,7 @@ class Solver:
             "--disable-blink-features=AutomationControlled",
             "--no-sandbox",
             "--disable-infobars",
+            "--disable-dev-shm-usage",
         ]
         # وضع السرعة لا يشغّل Playwright أصلًا — لازم نبدأه هنا قبل التحويل للمتصفح.
         if self.playwright is None:
@@ -518,7 +519,7 @@ class Solver:
             if not (d or {}).get("success"):
                 err = (d or {}).get("error") or {}
                 msg = err.get("message") if isinstance(err, dict) else str(err)
-                self.log(f"فشل تسجيل الدخول: {msg or 'بيانات غير صحيحة'}", "error")
+                self.log(f"فشل تسجيل الدخول (HTTP {status}): {msg or 'بيانات غير صحيحة أو الموقع حاجب السيرفر'}", "error")
                 return False, "فشل تسجيل الدخول — تحقق من الكود وكلمة المرور."
             self.log("تم تسجيل الدخول بنجاح.", "success")
             if not self._check_subject():
